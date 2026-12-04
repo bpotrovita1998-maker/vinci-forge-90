@@ -13,7 +13,7 @@ export function OwnerBalanceBanner() {
     : `Your Replicate balance is about ${formatUsd(owner.remainingUsd ?? 0)}, below your ${formatUsd(owner.thresholdUsd)} limit. Top up soon so generations keep working.`;
 
   return (
-    <div role="alert" data-testid="owner-balance-banner" className="fixed inset-x-0 top-20 z-40 border-b border-destructive/40 bg-destructive px-4 py-2 text-sm text-destructive-foreground">
+    <div role="alert" data-testid="owner-balance-banner" className="relative z-40 mt-20 border-b border-destructive/40 bg-destructive px-4 py-2 text-sm text-destructive-foreground">
       <div className="container mx-auto flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" />{text}</span>
         <span className="flex gap-3 font-semibold">

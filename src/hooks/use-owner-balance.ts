@@ -23,7 +23,7 @@ export function useOwnerBalance(): OwnerBalance | null {
   const costs = useQuery({
     queryKey: ["provider-costs-since", setAt],
     enabled: isAdmin && !!setAt,
-    queryFn: () => fetchProviderCostsSince(setAt!),
+    queryFn: () => setAt ? fetchProviderCostsSince(setAt) : Promise.resolve([]),
     refetchInterval: 60_000,
   });
 
@@ -31,11 +31,11 @@ export function useOwnerBalance(): OwnerBalance | null {
   const data = balance.data;
   if (!data) return { remainingUsd: null, thresholdUsd: DEFAULT_LOW_BALANCE_USD, low: false, empty: false };
   const thresholdUsd = Number(data.low_balance_threshold_usd ?? DEFAULT_LOW_BALANCE_USD);
-  const remainingUsd = remainingBalance(Number(data.balance_usd), data.set_at, costs.data ?? []);
+  const remainingUsd = costs.data ? remainingBalance(Number(data.balance_usd), data.set_at, costs.data) : null;
   return {
     remainingUsd,
     thresholdUsd,
-    low: isLowBalance(remainingUsd, thresholdUsd),
+    low: remainingUsd !== null && isLowBalance(remainingUsd, thresholdUsd),
     empty: isProviderEmpty(data.empty_reported_at, data.set_at),
   };
 }

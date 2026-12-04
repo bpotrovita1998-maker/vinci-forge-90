@@ -50,6 +50,10 @@ describe("server price list", () => {
     expect(calculateCost({ type: "video", videoModel: "animatediff", durationSeconds: 10, resolution: "1080p" }).credits).toBe(220);
   });
 
+  it("charges 75 credits when Wan turns a short request into its minimum five-second clip", () => {
+    expect(calculateCost({ type: "video", videoModel: "animatediff", durationSeconds: 2 }).credits).toBe(75);
+  });
+
   it("charges Veo 3.1 with sound 480 credits for 8 seconds", () => {
     expect(calculateCost({ type: "video", videoModel: "veo", durationSeconds: 8 }).credits).toBe(480);
   });

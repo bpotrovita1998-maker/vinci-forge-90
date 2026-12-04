@@ -15,3 +15,9 @@
 - [x] Owner mode (GM pays Replicate directly), provider spend log, Generation history page
 - [x] Scenes: regenerate window (characters, motion, art style), Continue video button
 - [x] Scenes: generate shots 4/5/6 and full button E2E
+- [x] Generation prices depend on video duration and resolution; subscription prices and credit amounts unchanged
+- [x] GM estimated Replicate balance, configurable low-balance banner, provider-empty refund handling
+- [ ] Final profit certification: needs actual storage/egress, payment fees, tax and exchange-rate costs; Haiper price unverified
+- [ ] Email low-balance alerts: no application email delivery integration found; in-app warnings implemented instead
+- [ ] Fresh signed-in balance/pricing E2E: Cloud connection error prevents session minting; 40 unit tests pass
+- [ ] Silent Veo discount: sound toggle not present in current generator; only with-sound tariff is active

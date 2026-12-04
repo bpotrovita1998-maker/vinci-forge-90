@@ -72,11 +72,16 @@ export const saveProviderBalance = async (balanceUsd: number, thresholdUsd?: num
 
 /** Estimated provider cost of every run since a date (for the owner's running balance). */
 export const fetchProviderCostsSince = async (sinceIso: string): Promise<{ estimated_cost_usd: number; created_at: string }[]> => {
-  const { data, error } = await supabase
-    .from("provider_runs")
-    .select("estimated_cost_usd, created_at")
-    .gte("created_at", sinceIso)
-    .limit(5000);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as { estimated_cost_usd: number; created_at: string }[];
+  const costs: { estimated_cost_usd: number; created_at: string }[] = [];
+  for (let offset = 0; offset < 20_000; offset += 1000) {
+    const { data, error } = await supabase.from("provider_runs")
+      .select("estimated_cost_usd, created_at")
+      .gte("created_at", sinceIso)
+      .order("created_at").order("id")
+      .range(offset, offset + 999);
+    if (error) throw new Error(error.message);
+    costs.push(...(data ?? []));
+    if (!data || data.length < 1000) return costs;
+  }
+  throw new Error("Too many runs since the saved balance. Update your balance from Replicate billing.");
 };

@@ -36,6 +36,8 @@ export const CREDIT_PRICES = {
 const clampSeconds = (model: VideoModel, value: number | undefined): number => {
   const n = Math.round(Number(value ?? DEFAULT_VIDEO_SECONDS[model]));
   if (!Number.isFinite(n) || n < 1) return DEFAULT_VIDEO_SECONDS[model];
+  // Match provider coercion, so a request for 2 seconds cannot buy a 5-second Wan clip cheaply.
+  if (model === "animatediff") return n >= 10 ? 10 : 5;
   return Math.min(n, 10);
 };
 

@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
 import { fetchMyUsage, fetchProviderBalance, fetchProviderRuns, saveProviderBalance } from "@/services/usage-service";
-import { formatDate, formatUsd, isLowBalance, remainingBalance } from "@/lib/provider-balance";
+import { formatDate, formatUsd, isLowBalance } from "@/lib/provider-balance";
+import { useOwnerBalance } from "@/hooks/use-owner-balance";
 
 const ACTION_LABELS: Record<string, string> = {
   image_generation: "Image",
@@ -22,6 +23,7 @@ const ACTION_LABELS: Record<string, string> = {
 function GenerationHistory() {
   const { user } = useAuth();
   const { isAdmin } = useSubscription();
+  const ownerBalance = useOwnerBalance();
   const queryClient = useQueryClient();
   const [balanceInput, setBalanceInput] = useState("");
   const [thresholdInput, setThresholdInput] = useState("");
@@ -29,7 +31,7 @@ function GenerationHistory() {
   const usage = useQuery({
     queryKey: ["my-usage", user?.id],
     enabled: !!user,
-    queryFn: () => fetchMyUsage(user!.id),
+    queryFn: () => user ? fetchMyUsage(user.id) : Promise.resolve([]),
   });
 
   const allRuns = useQuery({
@@ -68,9 +70,7 @@ function GenerationHistory() {
     return [...map.entries()].sort((a, b) => b[1].cost - a[1].cost);
   }, [allRuns.data]);
 
-  const remaining = balance.data
-    ? remainingBalance(Number(balance.data.balance_usd), balance.data.set_at, allRuns.data ?? [])
-    : null;
+  const remaining = ownerBalance?.remainingUsd ?? null;
 
   return (
     <div className="min-h-screen">

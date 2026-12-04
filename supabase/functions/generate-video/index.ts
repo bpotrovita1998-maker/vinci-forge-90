@@ -892,7 +892,9 @@ serve(async (req) => {
       // The owner's Replicate balance is empty; the user's credits are refunded below
       userFriendlyMessage = PROVIDER_EMPTY_MESSAGE;
       statusCode = 503;
-      await reportProviderEmpty(createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!));
+      const reportUrl = Deno.env.get('SUPABASE_URL');
+      const reportKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (reportUrl && reportKey) await reportProviderEmpty(createClient(reportUrl, reportKey));
     } 
     // Check for rate limits
     else if (errorMessage.includes('429') || errorMessage.includes('throttled') || errorMessage.includes('rate limit') || errorMessage.includes('Rate limit exceeded')) {
@@ -941,7 +943,8 @@ serve(async (req) => {
     }
     
     return new Response(JSON.stringify({ 
-      error: userFriendlyMessage
+      error: userFriendlyMessage,
+      ...(isProviderOutOfCredit(errorMessage) ? { code: 'provider_balance_empty' } : {}),
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: statusCode,

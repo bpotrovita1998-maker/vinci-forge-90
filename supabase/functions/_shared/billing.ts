@@ -8,6 +8,7 @@ export type ChargeResult =
 interface ClaimResponse {
   status: "ok" | "missing" | "used" | "refunded" | "underpaid";
   units?: number;
+  credits?: number;
 }
 
 /**
@@ -60,6 +61,11 @@ export async function requireCharge(
   }
   if (result.status !== "ok") {
     return { ok: false, status: 402, error: "Payment for this generation could not be confirmed." };
+  }
+
+  if (Number(result.credits ?? 0) < calculateCost(params.cost).credits) {
+    await refundCharge(admin, jobRef, "Requested settings cost more than the prepaid generation");
+    return { ok: false, status: 402, error: "These settings require more credits. Start a new generation." };
   }
 
   return { ok: true, jobRef, chargedNow };
